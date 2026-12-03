@@ -83,6 +83,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .track { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .track > i { display: block; height: 100%; background: var(--pen); border-radius: 99px; transition: width .25s ease; }
 .qtext { font-size: 19px; line-height: 1.45; font-weight: 500; }
+.qimg { display: block; max-width: 100%; max-height: 320px; margin: 12px auto 4px; border-radius: 12px; background: #fff; object-fit: contain; }
 .tag { font: 500 12px/1 var(--f-mono); letter-spacing: .04em; color: var(--muted); }
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; text-align: left; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); min-height: 56px; }
@@ -186,6 +187,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <script src="test-medstat.js"></script>
 <script src="test-prs4.js"></script>
 <script src="test-prs5.js"></script>
+<script src="test-gig5.js"></script>
 
 <script>
 /* ---------- данные ---------- */
@@ -482,6 +484,9 @@ function subjectHome(){
   top0();
 }
 
+/* Рисунок к вопросу, если он есть (поле img в файле теста). */
+const pic = q => q.img ? `<img class="qimg" src="${esc(q.img)}" alt="Рисунок к вопросу ${esc(q.id)}" loading="lazy">` : "";
+
 /* ---------- 3. тест ---------- */
 function startTest(list, mode){
   if (!list.length) return subjectHome();
@@ -507,7 +512,7 @@ function quiz(){
     </div>
     <section class="sheet">
       <span class="tag">${q.tf ? "Верно или неверно?" : esc(q.t)}</span>
-      <p class="qtext">${esc(q.q)}</p>
+      <p class="qtext">${esc(q.q)}</p>${pic(q)}
       <div class="opts ${q.tf ? "tf" : ""} ${locked ? "locked" : ""}" role="radiogroup">
         ${it.order.map((oi, k) => `<button class="opt ${optClass(oi)}" role="radio" data-oi="${oi}" aria-checked="${it.pick===oi}" ${locked ? "disabled" : ""}><span class="let">${LET[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("")}
       </div>
@@ -586,7 +591,7 @@ function review(){
     ${bad.map(x => `
       <article class="sheet err">
         <div class="err-head"><span class="tag">№ ${x.q.id} · ${esc(x.q.t)}</span><span class="mark">ошибка</span></div>
-        <p class="qtext">${esc(x.q.q)}</p>
+        <p class="qtext">${esc(x.q.q)}</p>${pic(x.q)}
         <div class="ans">
           <div class="yours"><small>Ваш ответ</small>${x.pick === null ? "<i>нет ответа</i>" : `<s>${esc(x.q.o[x.pick])}</s>`}</div>
           <div class="right"><small>Правильно</small>${esc(x.q.o[x.q.a])}</div>
@@ -640,7 +645,7 @@ function cards(){
     const s = st(q.key);
     return `<article class="sheet card">
       <span class="tag">№ ${q.id} · ${esc(q.t)}${s.s ? ` · ${s.r}✓ ${s.w}✗` : ""}</span>
-      <p class="qtext" style="font-size:17px">${esc(q.q)}</p>
+      <p class="qtext" style="font-size:17px">${esc(q.q)}</p>${pic(q)}
       ${shown ? `<div class="ansbox">${q.tf ? (q.a === 0 ? "✓ Верно" : "✗ Неверно") : esc(q.o[q.a])}</div>${q.n ? `<p class="note">${esc(q.n)}</p>` : ""}`
               : `<button class="ansbox hidden-ans" data-open="${esc(q.key)}">Показать ответ</button>`}
     </article>`;
